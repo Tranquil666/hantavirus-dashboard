@@ -141,18 +141,20 @@ export default function Home() {
       <TopNavBar data={data} activeTab={activeTab} onTabChange={setActiveTab} />
 
       {/* Main content area */}
-      <div className="main-grid flex-1 overflow-hidden">
+      <div style={{ display: 'grid', gridTemplateColumns: '280px 1fr' }} className="flex-1 overflow-hidden">
         {/* Left sidebar */}
-        <LeftSidebar
-          countries={data.countries}
-          selectedStatus={selectedStatus}
-          onStatusChange={handleStatusChange}
-          selectedGeneration={selectedGeneration}
-          onGenerationChange={handleGenerationChange}
-        />
+        <div style={{ overflow: 'auto', borderRight: '1px solid #00ff41' }}>
+          <LeftSidebar
+            countries={data.countries}
+            selectedStatus={selectedStatus}
+            onStatusChange={handleStatusChange}
+            selectedGeneration={selectedGeneration}
+            onGenerationChange={handleGenerationChange}
+          />
+        </div>
 
         {/* Main content */}
-        <div className="bg-[var(--bg-primary)] overflow-y-auto">
+        <div style={{ overflow: 'auto' }}>
           {renderTabContent()}
         </div>
       </div>

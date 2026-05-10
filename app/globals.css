@@ -18,8 +18,8 @@
   font-style: normal;
 }
 
-* {
-  @apply transition-all duration-200 ease-out;
+button, a, .terminal-btn, .tab-item {
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
 html, body {
