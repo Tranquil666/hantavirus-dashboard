@@ -7,6 +7,9 @@ import { LeftSidebar } from '@/components/LeftSidebar';
 import { GlobalMap } from '@/components/GlobalMap';
 import { TimelineChart } from '@/components/TimelineChart';
 import { CountryTable } from '@/components/CountryTable';
+import { TransmissionChainsView } from '@/components/TransmissionChainsView';
+import { TravelExposureView } from '@/components/TravelExposureView';
+import { OfficialSourcesView } from '@/components/OfficialSourcesView';
 
 export default function Home() {
   const [data, setData] = useState<HantavirusData | null>(null);
@@ -122,69 +125,13 @@ export default function Home() {
             <CountryTable countries={data.countries} />
           </div>
         );
-      case 'INFO':
-        return (
-          <div className="p-4">
-            <div className="terminal-border p-4 max-w-2xl">
-              <h2 className="text-[var(--accent-cyan)] text-sm font-bold mb-4 uppercase">
-                📋 ABOUT THIS TRACKER
-              </h2>
-              <div className="text-[var(--text-secondary)] text-xs space-y-3">
-                <p>
-                  <span className="text-[var(--text-primary)]">STATUS:</span> Real-time hantavirus outbreak tracking
-                </p>
-                <p>
-                  <span className="text-[var(--text-primary)]">DATA SOURCES:</span> HantaCount API, CDC, WHO
-                </p>
-                <p>
-                  <span className="text-[var(--text-primary)]">UPDATE INTERVAL:</span> Every 30 seconds
-                </p>
-                <p>
-                  <span className="text-[var(--text-primary)]">LAST UPDATE:</span>{' '}
-                  {new Date(data.global.lastUpdate).toLocaleString()}
-                </p>
-                <p>
-                  <span className="text-[var(--text-primary)]">TOTAL CASES:</span> {data.global.cases}
-                </p>
-                <p>
-                  <span className="text-[var(--text-primary)]">TOTAL DEATHS:</span> {data.global.deaths}
-                </p>
-                <p>
-                  <span className="text-[var(--text-primary)]">AFFECTED COUNTRIES:</span>{' '}
-                  {data.global.affectedCountries}
-                </p>
-              </div>
-              <div className="mt-6 pt-4 border-t border-[var(--text-primary)] text-xs">
-                <a
-                  href="https://www.cdc.gov/hantavirus"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[var(--accent-cyan)] hover:text-[var(--accent-orange)]"
-                >
-                  &gt; CDC Hantavirus Information
-                </a>
-              </div>
-            </div>
-          </div>
-        );
       case 'TRANSMISSION CHAINS':
+        return <TransmissionChainsView />;
       case 'TRAVEL EXPOSURE':
+        return <TravelExposureView />;
+      case 'INFO':
       default:
-        return (
-          <div className="p-4">
-            <div className="terminal-border p-8 text-center">
-              <h2 className="text-[var(--accent-cyan)] text-sm font-bold mb-4 uppercase">
-                {activeTab}
-              </h2>
-              <p className="text-[var(--text-secondary)] text-xs">
-                ▶ THIS VIEW IS CURRENTLY UNDER DEVELOPMENT
-              </p>
-              <p className="text-[var(--text-secondary)] text-xs mt-2">
-                PLEASE SELECT ANOTHER TAB TO VIEW AVAILABLE DATA
-              </p>
-            </div>
-          </div>
-        );
+        return <OfficialSourcesView />;
     }
   };
 
