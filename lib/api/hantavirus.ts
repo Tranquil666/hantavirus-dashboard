@@ -5,30 +5,21 @@ const HANTACOUNT_API = 'https://hantacount.com/api/cases';
 
 export async function fetchHantavirusData(): Promise<HantavirusData> {
   try {
-    // First, get the list of available snapshots
-    const snapshotsResponse = await axios.get(HANTACOUNT_API, {
-      timeout: 10000,
-    });
-
+    // Step 1: Get list of available snapshots
+    const snapshotsResponse = await axios.get(HANTACOUNT_API, { timeout: 10000 });
     const snapshots = snapshotsResponse.data.snapshots || [];
 
     if (snapshots.length === 0) {
       return getEmptyData();
     }
 
-    // Get the latest snapshot
-    const latestSnapshot = snapshots[snapshots.length - 1];
-    const latestDate = latestSnapshot.date;
-
-    // Fetch detailed data for the latest date
-    const detailResponse = await axios.get(`${HANTACOUNT_API}/${latestDate}`, {
-      timeout: 10000,
-    });
-
+    // Step 2: Get the latest snapshot's date and fetch detailed data
+    const latestDate = snapshots[snapshots.length - 1].date;
+    const detailResponse = await axios.get(`${HANTACOUNT_API}/${latestDate}`, { timeout: 10000 });
     const detailData = detailResponse.data;
     const summary = detailData.summary || {};
 
-    // Extract countries data
+    // Extract countries
     const countries: CountryData[] = (detailData.countries || []).map((country: any) => ({
       name: country.name,
       code: country.code,
@@ -38,7 +29,7 @@ export async function fetchHantavirusData(): Promise<HantavirusData> {
       lng: country.lng,
     }));
 
-    // Build timeline from all snapshots
+    // Build timeline from snapshots (each snapshot has date, cases, deaths)
     const timeline: TimelineEntry[] = snapshots.map((snapshot: any) => ({
       date: snapshot.date,
       cases: snapshot.cases || 0,

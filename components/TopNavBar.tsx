@@ -1,6 +1,7 @@
 'use client';
 
 import { HantavirusData } from '@/types/hantavirus';
+import { caseDetails } from '@/lib/data/seed-data';
 
 interface TopNavBarProps {
   data: HantavirusData;
@@ -18,80 +19,68 @@ export function TopNavBar({ data, activeTab, onTabChange }: TopNavBarProps) {
     'INFO',
   ];
 
-  const confirmedCases = data.global.cases;
-  const symptomatic = Math.floor(data.global.cases * 0.7); // Estimate
-  const asymptomatic = Math.floor(data.global.cases * 0.3); // Estimate
-  const recovered = 0;
+  const totalCases = data.global.cases;
   const deaths = data.global.deaths;
-  const tracked = data.global.cases;
-  const generation = 0;
+  const confirmed = caseDetails.filter(c => c.status === 'confirmed').length;
+  const deceased = caseDetails.filter(c => c.status === 'deceased').length;
+  const monitoring = caseDetails.filter(c => c.status === 'monitoring').length;
+  const countries = data.global.affectedCountries;
+  const cfr = totalCases > 0 ? ((deaths / totalCases) * 100).toFixed(1) : '0';
 
   return (
-    <div className="bg-[var(--bg-secondary)] border-b border-[var(--text-primary)]">
-      {/* Header with logo and title */}
-      <div className="px-4 py-2 border-b border-[var(--text-primary)] bg-[var(--bg-primary)]">
-        <div className="text-xs text-[var(--accent-cyan)]">
-          ▲ ALERT: UNOFFICIAL TRACKER - NOT AN OFFICIAL PUBLIC HEALTH RESOURCE
+    <div style={{ background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border)' }}>
+      {/* Header row */}
+      <div style={{ padding: '12px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ fontSize: '18px', fontWeight: 800, color: '#fff', letterSpacing: '-0.02em' }}>
+            🦠 Hantavirus Tracker
+          </div>
+          <span className="badge badge-purple" style={{ fontSize: '9px' }}>ANDES VIRUS</span>
+          <span className="badge badge-cyan" style={{ fontSize: '9px' }}>MV HONDIUS</span>
         </div>
-        <div className="flex items-center justify-between mt-2">
-          <div className="flex items-center gap-3">
-            <div className="text-[var(--text-primary)] font-bold text-sm">
-              🦠 OUTBREAK TRACKER
-            </div>
-            <div className="text-xs text-[var(--text-secondary)]">
-              BY HONDIUS • HANTAVIRUS OUTBREAK TRACKER
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <button className="terminal-btn text-xs px-2 py-1">📱 Mobile View</button>
-            <button className="terminal-btn accent text-xs px-2 py-1">📤 SHARE WITH MOB</button>
-            <button className="terminal-btn accent text-xs px-2 py-1">🔗 SHARE</button>
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="pulse-live" style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--accent-green)', boxShadow: '0 0 8px var(--accent-green)' }} />
+          <span style={{ fontSize: '11px', color: 'var(--accent-green)', fontWeight: 600 }}>LIVE</span>
+          <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginLeft: '8px' }}>
+            Updated {new Date(data.global.lastUpdate).toLocaleDateString()}
+          </span>
         </div>
       </div>
 
-      {/* Statistics bar */}
-      <div className="px-4 py-2 border-b border-[var(--text-primary)] bg-[var(--bg-primary)] overflow-x-auto">
-        <div className="flex gap-2 text-xs whitespace-nowrap">
-          <div className="stat-box">
-            <span className="status-confirmed">CONFIRMED</span> <span className="count">{confirmedCases}</span>
-          </div>
-          <div className="stat-box">
-            <span className="status-monitoring">SYMPTOMATIC</span> <span className="count">{symptomatic}</span>
-          </div>
-          <div className="stat-box">
-            <span className="status-asymptomatic">ASYMPTOMATIC</span> <span className="count">{asymptomatic}</span>
-          </div>
-          <div className="stat-box">
-            <span className="status-recovered">RECOVERED</span> <span className="count">{recovered}</span>
-          </div>
-          <div className="stat-box">
-            <span className="status-deceased">DEATHS</span> <span className="count">{deaths}</span>
-          </div>
-          <div className="stat-box">
-            <span className="text-[var(--accent-cyan)]">TRACKED</span> <span className="count">{tracked}</span>
-          </div>
-          <div className="stat-box">
-            <span className="text-[var(--text-secondary)]">GEN</span> <span className="count">{generation}</span>
-          </div>
-          <div className="stat-box text-xs text-[var(--text-secondary)]">
-            ⏰ Updated {new Date(data.global.lastUpdate).toLocaleTimeString()}
-          </div>
-        </div>
+      {/* Stats row */}
+      <div style={{ padding: '0 20px 12px', display: 'flex', gap: '8px', overflowX: 'auto' }}>
+        <StatCard label="Total Cases" value={totalCases} color="var(--accent-red)" />
+        <StatCard label="Deaths" value={deaths} color="var(--accent-orange)" />
+        <StatCard label="Confirmed" value={confirmed} color="var(--accent-red)" />
+        <StatCard label="Deceased" value={deceased} color="#888" />
+        <StatCard label="Monitoring" value={monitoring} color="var(--accent-orange)" />
+        <StatCard label="Countries" value={countries} color="var(--accent-cyan)" />
+        <StatCard label="CFR" value={`${cfr}%`} color="var(--accent-purple)" />
       </div>
 
       {/* Tab navigation */}
-      <div className="tab-bar">
-        {tabs.map((tab) => (
-          <div
-            key={tab}
-            className={`tab-item ${activeTab === tab ? 'active' : ''}`}
-            onClick={() => onTabChange(tab)}
-          >
-            {tab}
-          </div>
-        ))}
+      <div style={{ padding: '0 16px 8px' }}>
+        <div className="nav-tabs">
+          {tabs.map((tab) => (
+            <div
+              key={tab}
+              className={`nav-tab ${activeTab === tab ? 'active' : ''}`}
+              onClick={() => onTabChange(tab)}
+            >
+              {tab}
+            </div>
+          ))}
+        </div>
       </div>
+    </div>
+  );
+}
+
+function StatCard({ label, value, color }: { label: string; value: number | string; color: string }) {
+  return (
+    <div className="stat-card">
+      <div className="stat-label">{label}</div>
+      <div className="stat-value" style={{ color }}>{typeof value === 'number' ? value.toLocaleString() : value}</div>
     </div>
   );
 }

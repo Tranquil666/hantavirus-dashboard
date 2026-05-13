@@ -33,10 +33,7 @@ export default function Home() {
     }
   };
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
+  useEffect(() => { fetchData(); }, []);
   useEffect(() => {
     const interval = setInterval(fetchData, 30000);
     return () => clearInterval(interval);
@@ -56,13 +53,14 @@ export default function Home() {
 
   if (isLoading && !data) {
     return (
-      <div className="w-screen h-screen bg-[var(--bg-primary)] flex items-center justify-center">
+      <div className="w-screen h-screen flex items-center justify-center" style={{ background: 'var(--bg-primary)' }}>
         <div className="text-center">
-          <div className="text-[var(--text-primary)] text-xl mb-4 typing">
-            INITIALIZING HANTAVIRUS OUTBREAK TRACKER...
+          <div className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin mx-auto mb-4" style={{ borderColor: 'var(--accent-blue)', borderTopColor: 'transparent' }} />
+          <div style={{ color: 'var(--text-primary)', fontSize: '16px', fontWeight: 600 }}>
+            Loading outbreak data...
           </div>
-          <div className="text-[var(--text-secondary)] text-sm">
-            LOADING GLOBAL SURVEILLANCE DATA
+          <div style={{ color: 'var(--text-muted)', fontSize: '12px', marginTop: '4px' }}>
+            Fetching from HantaCount API
           </div>
         </div>
       </div>
@@ -71,17 +69,25 @@ export default function Home() {
 
   if (error && !data) {
     return (
-      <div className="w-screen h-screen bg-[var(--bg-primary)] flex items-center justify-center p-4">
-        <div className="terminal-border p-6 max-w-md w-full">
-          <div className="text-[var(--accent-red)] mb-4 text-sm">
-            ⚠️ ERROR LOADING DATA
-          </div>
-          <p className="text-[var(--text-secondary)] text-xs mb-4">{error}</p>
+      <div className="w-screen h-screen flex items-center justify-center p-4" style={{ background: 'var(--bg-primary)' }}>
+        <div className="card" style={{ maxWidth: '400px', width: '100%', textAlign: 'center', padding: '2rem' }}>
+          <div style={{ color: 'var(--accent-red)', fontSize: '24px', marginBottom: '12px' }}>⚠</div>
+          <div style={{ color: 'var(--text-primary)', fontWeight: 600, marginBottom: '8px' }}>Connection Error</div>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '13px', marginBottom: '16px' }}>{error}</p>
           <button
             onClick={fetchData}
-            className="terminal-btn w-full py-2"
+            style={{
+              background: 'var(--accent-blue)',
+              color: '#fff',
+              border: 'none',
+              borderRadius: '8px',
+              padding: '8px 24px',
+              fontWeight: 600,
+              cursor: 'pointer',
+              fontSize: '13px',
+            }}
           >
-            RETRY
+            Retry
           </button>
         </div>
       </div>
@@ -90,8 +96,8 @@ export default function Home() {
 
   if (!data) {
     return (
-      <div className="w-screen h-screen bg-[var(--bg-primary)] flex items-center justify-center">
-        <div className="text-[var(--text-secondary)]">NO DATA AVAILABLE</div>
+      <div className="w-screen h-screen flex items-center justify-center" style={{ background: 'var(--bg-primary)' }}>
+        <div style={{ color: 'var(--text-muted)' }}>No data available</div>
       </div>
     );
   }
@@ -99,32 +105,11 @@ export default function Home() {
   const renderTabContent = () => {
     switch (activeTab) {
       case 'WORLD MAP':
-        return (
-          <div className="p-4">
-            <h2 className="text-[var(--accent-cyan)] text-sm font-bold mb-4 uppercase">
-              ◆ GEOGRAPHIC DISTRIBUTION
-            </h2>
-            <GlobalMap countries={data.countries} />
-          </div>
-        );
+        return <GlobalMap countries={data.countries} />;
       case 'TRANSMISSION TIMELINE':
-        return (
-          <div className="p-4">
-            <h2 className="text-[var(--accent-cyan)] text-sm font-bold mb-4 uppercase">
-              ◆ OUTBREAK TIMELINE
-            </h2>
-            <TimelineChart data={data.timeline} />
-          </div>
-        );
+        return <TimelineChart data={data.timeline} />;
       case 'LIVE TRACKING':
-        return (
-          <div className="p-4">
-            <h2 className="text-[var(--accent-cyan)] text-sm font-bold mb-4 uppercase">
-              ◆ CASES BY COUNTRY
-            </h2>
-            <CountryTable countries={data.countries} />
-          </div>
-        );
+        return <CountryTable countries={data.countries} />;
       case 'TRANSMISSION CHAINS':
         return <TransmissionChainsView />;
       case 'TRAVEL EXPOSURE':
@@ -136,14 +121,11 @@ export default function Home() {
   };
 
   return (
-    <div className="w-screen h-screen bg-[var(--bg-primary)] flex flex-col">
-      {/* Top navigation */}
+    <div className="w-screen h-screen flex flex-col" style={{ background: 'var(--bg-primary)' }}>
       <TopNavBar data={data} activeTab={activeTab} onTabChange={setActiveTab} />
 
-      {/* Main content area */}
-      <div style={{ display: 'grid', gridTemplateColumns: '280px 1fr' }} className="flex-1 overflow-hidden">
-        {/* Left sidebar */}
-        <div style={{ overflow: 'auto', borderRight: '1px solid #00ff41' }}>
+      <div className="flex-1 overflow-hidden" style={{ display: 'grid', gridTemplateColumns: '260px 1fr' }}>
+        <div className="hide-mobile" style={{ overflow: 'auto', borderRight: '1px solid var(--border)' }}>
           <LeftSidebar
             countries={data.countries}
             selectedStatus={selectedStatus}
@@ -153,21 +135,8 @@ export default function Home() {
           />
         </div>
 
-        {/* Main content */}
-        <div style={{ overflow: 'auto' }}>
+        <div style={{ overflow: 'auto', padding: '16px' }}>
           {renderTabContent()}
-        </div>
-      </div>
-
-      {/* Footer */}
-      <div className="border-t border-[var(--text-primary)] bg-[var(--bg-secondary)] px-4 py-2 text-xs text-[var(--text-secondary)]">
-        <div className="flex justify-between items-center">
-          <div>
-            ◆ HANTAVIRUS OUTBREAK TRACKER | Built by Claude | Data from HantaCount API
-          </div>
-          <div>
-            LIVE ● {new Date().toLocaleTimeString()}
-          </div>
         </div>
       </div>
     </div>

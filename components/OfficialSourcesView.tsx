@@ -1,171 +1,152 @@
 'use client';
 
 import { officialSources, eventTimeline } from '@/lib/data/seed-data';
-import { ExternalLink } from 'lucide-react';
 
 export function OfficialSourcesView() {
-  const getSourceIcon = (type: string) => {
+  const getSourceBadge = (type: string) => {
     switch (type) {
-      case 'WHO':
-        return '🌍';
-      case 'CDC':
-        return '🇺🇸';
-      case 'ECDC':
-        return '🇪🇺';
-      default:
-        return '📋';
+      case 'WHO': return 'badge-blue';
+      case 'CDC': return 'badge-green';
+      case 'ECDC': return 'badge-purple';
+      default: return 'badge-gray';
+    }
+  };
+
+  const getEventBadge = (type: string) => {
+    switch (type) {
+      case 'exposure': return 'badge-orange';
+      case 'confirmation': return 'badge-red';
+      case 'recovery': return 'badge-green';
+      case 'response': return 'badge-blue';
+      default: return 'badge-gray';
     }
   };
 
   return (
-    <div className="p-4">
-      <h2 className="text-[var(--accent-cyan)] text-sm font-bold mb-6 uppercase">
-        📋 OFFICIAL SOURCES & OUTBREAK TIMELINE
-      </h2>
-
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       {/* Official Sources */}
-      <div className="mb-8">
-        <div className="text-[var(--accent-orange)] text-xs font-bold uppercase mb-4">🏥 OFFICIAL SOURCES</div>
-
-        <div className="space-y-3">
+      <div className="card">
+        <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '12px' }}>
+          Official Sources
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {officialSources.map((source) => (
-            <div key={source.name} className="terminal-border p-3">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-sm">{getSourceIcon(source.type)}</span>
-                    <a
-                      href={source.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[var(--text-primary)] text-xs font-bold hover:text-[var(--accent-cyan)] transition-colors"
-                    >
-                      {source.name}
-                    </a>
-                  </div>
-                  <div className="text-[var(--text-secondary)] text-xs mb-2">{source.summary}</div>
-                  <div className="text-[var(--accent-cyan)] text-xs">📅 {source.date}</div>
+            <a
+              key={source.name}
+              href={source.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: 'block',
+                background: 'var(--bg-secondary)',
+                border: '1px solid var(--border)',
+                borderRadius: '10px',
+                padding: '12px 14px',
+                textDecoration: 'none',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                <span className={`badge ${getSourceBadge(source.type)}`}>{source.type}</span>
+                <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--accent-blue)' }}>{source.name}</span>
+                <span style={{ marginLeft: 'auto', fontSize: '11px', color: 'var(--text-muted)' }}>{source.date} →</span>
+              </div>
+              <div style={{ fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                {source.summary}
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      {/* Event Timeline */}
+      <div className="card">
+        <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '12px' }}>
+          Outbreak Timeline
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+          {eventTimeline.map((event, idx) => (
+            <div
+              key={idx}
+              style={{
+                display: 'flex',
+                gap: '12px',
+                padding: '10px 12px',
+                borderRadius: '8px',
+                background: event.type === 'confirmation' ? 'rgba(239, 68, 68, 0.05)' : 'transparent',
+                borderLeft: '3px solid',
+                borderLeftColor: event.type === 'confirmation' ? 'var(--accent-red)' : event.type === 'response' ? 'var(--accent-blue)' : 'var(--accent-orange)',
+              }}
+            >
+              <div style={{ minWidth: '80px', fontSize: '11px', fontFamily: 'JetBrains Mono, monospace', color: 'var(--text-muted)', paddingTop: '2px' }}>
+                {event.date}
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: '12px', color: 'var(--text-primary)', lineHeight: 1.5 }}>{event.event}</div>
+                <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
+                  <span className={`badge ${getEventBadge(event.type)}`}>{event.type}</span>
+                  <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>📍 {event.location}</span>
+                  <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>via {event.source}</span>
                 </div>
-                <ExternalLink className="w-4 h-4 text-[var(--accent-cyan)] flex-shrink-0" />
               </div>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Outbreak Timeline */}
-      <div className="mb-8">
-        <div className="text-[var(--accent-orange)] text-xs font-bold uppercase mb-4">📅 OUTBREAK TIMELINE</div>
-
-        <div className="space-y-2">
-          {eventTimeline.map((event, idx) => {
-            const getTypeColor = (type: string) => {
-              switch (type) {
-                case 'exposure':
-                  return 'status-monitoring';
-                case 'confirmation':
-                  return 'status-confirmed';
-                case 'recovery':
-                  return 'status-recovered';
-                case 'response':
-                  return 'status-asymptomatic';
-                default:
-                  return '';
-              }
-            };
-
-            const getTypeIcon = (type: string) => {
-              switch (type) {
-                case 'exposure':
-                  return '⚠️';
-                case 'confirmation':
-                  return '🔴';
-                case 'recovery':
-                  return '✅';
-                case 'response':
-                  return '🚨';
-                default:
-                  return '📌';
-              }
-            };
-
-            return (
-              <div key={idx} className="terminal-border p-3 ml-4 border-l-2 border-l-[var(--accent-cyan)]">
-                <div className="flex items-start gap-3">
-                  <span className="text-lg flex-shrink-0">{getTypeIcon(event.type)}</span>
-                  <div className="flex-1">
-                    <div className="text-[var(--text-primary)] text-xs font-bold">{event.date}</div>
-                    <div className="text-[var(--text-secondary)] text-xs mt-1">{event.event}</div>
-                    <div className="text-[var(--accent-cyan)] text-xs mt-1">📍 {event.location}</div>
-                    <div className={`text-xs mt-1 ${getTypeColor(event.type)}`}>{event.type.toUpperCase()}</div>
-                    <div className="text-[var(--text-secondary)] text-xs mt-1">
-                      <span className="text-[var(--accent-orange)]">📊</span> {event.source}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+      {/* Key Info */}
+      <div className="card">
+        <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '12px' }}>
+          Key Information
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '12px' }}>
+          <InfoItem label="Disease" value="Andes orthohantavirus — only hantavirus with person-to-person transmission" />
+          <InfoItem label="Source" value="MV Hondius — 147 passengers + crew, 23 nationalities" />
+          <InfoItem label="Transmission" value="Close, prolonged contact or bodily fluids. Rare human-to-human." />
+          <InfoItem label="Symptoms" value="Fever, GI symptoms → pneumonia → ARDS → shock" />
+          <InfoItem label="Cases" value="8 total (5 confirmed, 3 suspected) — onset Apr 6 to Apr 28" />
+          <InfoItem label="Deaths" value="3 — Dutch male (70), Dutch female (69), German female" />
+          <InfoItem label="CFR" value="37.5% (3/8)" />
+          <InfoItem label="WHO Risk" value="Low risk to general public" />
         </div>
       </div>
 
-      {/* Key Information */}
-      <div className="terminal-border p-4">
-        <div className="text-[var(--accent-cyan)] text-xs font-bold mb-3">ℹ️ KEY INFORMATION</div>
-        <div className="text-[var(--text-secondary)] text-xs space-y-2">
-          <p>
-            <span className="text-[var(--text-primary)]">DISEASE:</span> Hantavirus (Andes virus strain)
-          </p>
-          <p>
-            <span className="text-[var(--text-primary)]">TRANSMISSION:</span> Person-to-person via respiratory droplets
-            (primary vector)
-          </p>
-          <p>
-            <span className="text-[var(--text-primary)]">INCUBATION:</span> 5-21 days average (7 days typical)
-          </p>
-          <p>
-            <span className="text-[var(--text-primary)]">SYMPTOMS:</span> Fever, headache, muscle aches, respiratory
-            symptoms, hemorrhage
-          </p>
-          <p>
-            <span className="text-[var(--text-primary)]">FATALITY RATE:</span> 17.6% (3 deaths / 17 cases)
-          </p>
-          <p>
-            <span className="text-[var(--text-primary)]">TREATMENT:</span> Supportive care, antivirals (investigational)
-          </p>
-          <p>
-            <span className="text-[var(--text-primary)]">PREVENTION:</span> Isolation, contact tracing, respiratory
-            protection
-          </p>
+      {/* Current Response */}
+      <div className="card" style={{ borderColor: 'rgba(59, 130, 246, 0.3)' }}>
+        <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent-blue)', marginBottom: '10px' }}>
+          Current Response
+        </div>
+        <div style={{ fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.8 }}>
+          <p>✓ WHO Director-General traveled to Tenerife for disembarkation</p>
+          <p>✓ CDC deployed epidemiologists to Canary Islands</p>
+          <p>✓ Ship arrived Port of Granadilla, Tenerife May 10</p>
+          <p>✓ 17 Americans disembarked — none positive per CDC</p>
+          <p>✓ 5 French passengers repatriated — 1 symptomatic, all isolated</p>
+          <p>✓ Contact tracing across 23+ nationalities</p>
+          <p>✓ 5 US states monitoring former passengers</p>
+          <p>✓ Postmortem confirmed Andes virus in Netherlands lab</p>
         </div>
       </div>
 
-      <div className="terminal-border p-4 mt-6 bg-[var(--bg-secondary)]">
-        <div className="text-[var(--accent-orange)] text-xs font-bold mb-2">🚨 CURRENT RESPONSE</div>
-        <div className="text-[var(--text-secondary)] text-xs space-y-1">
-          <p>✓ WHO expert team deployed to affected regions</p>
-          <p>✓ Diagnostic kits shipped to member states</p>
-          <p>✓ Contact tracing ongoing in 13 countries</p>
-          <p>✓ International coordination via WHO and ECDC</p>
-          <p>✓ Travel restrictions for confirmed cases</p>
-          <p>✓ Quarantine protocols implemented</p>
+      {/* Links */}
+      <div className="card">
+        <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>
+          More Information
+        </div>
+        <div style={{ fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.8 }}>
+          <p>• WHO: <a href="https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON599" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent-blue)' }}>DON599</a></p>
+          <p>• CDC: <a href="https://www.cdc.gov/hantavirus" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent-blue)' }}>cdc.gov/hantavirus</a></p>
+          <p>• ECDC: <a href="https://www.ecdc.europa.eu" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent-blue)' }}>ecdc.europa.eu</a></p>
         </div>
       </div>
+    </div>
+  );
+}
 
-      <div className="mt-6 p-4 bg-[var(--bg-secondary)] border border-[var(--accent-cyan)]">
-        <div className="text-[var(--accent-cyan)] text-xs font-bold mb-2">⚕️ FOR MORE INFORMATION</div>
-        <div className="text-[var(--text-secondary)] text-xs space-y-1">
-          <p>
-            • WHO: <span className="text-[var(--text-primary)]">https://www.who.int/emergencies</span>
-          </p>
-          <p>
-            • CDC: <span className="text-[var(--text-primary)]">https://www.cdc.gov/hantavirus</span>
-          </p>
-          <p>
-            • ECDC: <span className="text-[var(--text-primary)]">https://www.ecdc.europa.eu</span>
-          </p>
-        </div>
-      </div>
+function InfoItem({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <div style={{ fontSize: '10px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em', fontWeight: 600 }}>{label}</div>
+      <div style={{ color: 'var(--text-secondary)', marginTop: '2px', lineHeight: 1.4 }}>{value}</div>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { CountryData } from '@/types/hantavirus';
+import { caseDetails } from '@/lib/data/seed-data';
 
 interface LeftSidebarProps {
   countries: CountryData[];
@@ -17,101 +18,116 @@ export function LeftSidebar({
   selectedGeneration,
   onGenerationChange,
 }: LeftSidebarProps) {
-  const statuses = ['CONFIRMED', 'MONITORING', 'RECOVERED', 'DECEASED'];
-  const generations = ['G0', 'G1', 'G2', 'G3+'];
+  const statuses = [
+    { key: 'CONFIRMED', dot: 'dot-red', count: caseDetails.filter(c => c.status === 'confirmed').length },
+    { key: 'MONITORING', dot: 'dot-orange', count: caseDetails.filter(c => c.status === 'monitoring').length },
+    { key: 'DECEASED', dot: 'dot-gray', count: caseDetails.filter(c => c.status === 'deceased').length },
+  ];
 
-  // Mock case data - in real implementation would come from API
-  const cases = countries.slice(0, 5).map((country, idx) => ({
-    id: `P00${idx + 1}`,
-    country: country.name,
-    status: statuses[idx % statuses.length],
-    cases: country.cases,
-  }));
+  const generations = [
+    { key: 'G0', count: caseDetails.filter(c => c.generation === 0).length },
+    { key: 'G1', count: caseDetails.filter(c => c.generation === 1).length },
+    { key: 'G2', count: caseDetails.filter(c => c.generation === 2).length },
+  ];
 
-  const getStatusColor = (status: string) => {
+  const getCaseColor = (status: string) => {
     switch (status) {
-      case 'CONFIRMED':
-        return 'status-confirmed';
-      case 'MONITORING':
-        return 'status-monitoring';
-      case 'RECOVERED':
-        return 'status-recovered';
-      case 'DECEASED':
-        return 'status-deceased';
-      default:
-        return '';
+      case 'deceased': return 'var(--accent-red)';
+      case 'confirmed': return 'var(--accent-orange)';
+      case 'monitoring': return 'var(--accent-cyan)';
+      default: return 'var(--text-muted)';
     }
   };
 
   return (
-    <div className="sidebar bg-[var(--bg-primary)] border-r border-[var(--text-primary)] overflow-y-auto p-4">
-      {/* Status section */}
+    <div style={{ padding: '16px', background: 'var(--bg-secondary)' }}>
+      {/* Status filters */}
       <div className="sidebar-section">
-        <div className="sidebar-title">⊙ STATUS</div>
-        <div className="space-y-2">
-          {statuses.map((status) => (
+        <div className="sidebar-title">Status Filter</div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+          {statuses.map(({ key, dot, count }) => (
             <button
-              key={status}
-              className={`w-full terminal-btn text-xs py-2 ${
-                selectedStatus.includes(status) ? 'active' : ''
-              }`}
-              onClick={() => onStatusChange(status)}
+              key={key}
+              className={`filter-btn ${selectedStatus.includes(key) ? 'active' : ''}`}
+              onClick={() => onStatusChange(key)}
             >
-              ● {status}
+              <span className={`dot ${dot}`} />
+              <span style={{ flex: 1 }}>{key}</span>
+              <span style={{ color: 'var(--text-muted)', fontFamily: 'JetBrains Mono, monospace', fontSize: '11px' }}>{count}</span>
             </button>
           ))}
         </div>
       </div>
 
-      {/* Generation section */}
+      {/* Generation filters */}
       <div className="sidebar-section">
-        <div className="sidebar-title">◆ GENERATION</div>
-        <div className="grid grid-cols-2 gap-2">
-          {generations.map((gen) => (
+        <div className="sidebar-title">Generation</div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '4px' }}>
+          {generations.map(({ key, count }) => (
             <button
-              key={gen}
-              className={`terminal-btn text-xs py-2 ${
-                selectedGeneration.includes(gen) ? 'active' : ''
-              }`}
-              onClick={() => onGenerationChange(gen)}
+              key={key}
+              className={`filter-btn ${selectedGeneration.includes(key) ? 'active' : ''}`}
+              onClick={() => onGenerationChange(key)}
+              style={{ justifyContent: 'center', flexDirection: 'column', padding: '8px 6px', gap: '2px' }}
             >
-              {gen}
+              <span style={{ fontSize: '12px', fontWeight: 700 }}>{key}</span>
+              <span style={{ color: 'var(--text-muted)', fontSize: '10px' }}>{count}</span>
             </button>
           ))}
         </div>
       </div>
 
-      {/* Cases section */}
+      {/* Case registry */}
       <div className="sidebar-section">
-        <div className="sidebar-title">◈ CASES ({countries.length})</div>
-        <div className="space-y-2 max-h-96 overflow-y-auto">
-          {cases.map((caseItem, idx) => (
+        <div className="sidebar-title">Case Registry ({caseDetails.length})</div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', maxHeight: '320px', overflowY: 'auto' }}>
+          {caseDetails.map((c) => (
             <div
-              key={caseItem.id}
-              className="p-2 border border-[var(--text-primary)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-primary)] cursor-pointer transition-colors"
+              key={c.id}
+              className="card"
+              style={{ padding: '8px 10px', borderRadius: '8px', borderLeftWidth: '3px', borderLeftColor: getCaseColor(c.status) }}
             >
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-[var(--accent-orange)]">●</span>
-                <span className="text-xs font-bold text-[var(--text-primary)]">{caseItem.id}</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'JetBrains Mono, monospace' }}>{c.id}</span>
+                <span className={`badge ${c.status === 'deceased' ? 'badge-red' : c.status === 'confirmed' ? 'badge-orange' : 'badge-cyan'}`}>
+                  {c.status}
+                </span>
               </div>
-              <div className={`text-xs mt-1 ${getStatusColor(caseItem.status)}`}>
-                {countries[idx].name}
+              <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '3px' }}>
+                {c.nationality}{c.age ? `, ${c.age}` : ''}{c.sex !== 'Unknown' ? ` ${c.sex}` : ''}
               </div>
-              <div className="text-xs text-[var(--text-secondary)] mt-1">
-                <span className="text-[var(--status-monitoring)]">{caseItem.status}</span>
-              </div>
-              <div className="flex justify-between items-center mt-2 text-xs">
-                <span className="text-[var(--accent-cyan)]">Gen 0 • {countries[idx].cases}</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4px', fontSize: '10px', color: 'var(--text-muted)' }}>
+                <span>G{c.generation} • {c.onset}</span>
+                {c.death && <span style={{ color: 'var(--accent-red)' }}>† {c.death}</span>}
               </div>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Info footer */}
-      <div className="mt-4 p-2 border border-[var(--text-primary)] text-center">
-        <div className="text-xs text-[var(--text-secondary)]">
-          💾 Buy the builder a latte
+      {/* Countries */}
+      <div className="sidebar-section">
+        <div className="sidebar-title">Affected Countries ({countries.length})</div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', maxHeight: '200px', overflowY: 'auto' }}>
+          {countries
+            .filter(c => c.cases > 0)
+            .sort((a, b) => b.cases - a.cases)
+            .map((c) => (
+              <div key={c.code} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '5px 8px', fontSize: '12px', borderRadius: '6px' }}>
+                <span style={{ color: 'var(--text-secondary)' }}>{c.name}</span>
+                <div style={{ display: 'flex', gap: '12px', fontFamily: 'JetBrains Mono, monospace', fontSize: '11px' }}>
+                  <span style={{ color: 'var(--accent-orange)' }}>{c.cases}c</span>
+                  {c.deaths > 0 && <span style={{ color: 'var(--accent-red)' }}>{c.deaths}d</span>}
+                </div>
+              </div>
+            ))}
+        </div>
+      </div>
+
+      {/* Source */}
+      <div style={{ textAlign: 'center', padding: '12px 0', borderTop: '1px solid var(--border)', marginTop: '8px' }}>
+        <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
+          Data: HantaCount API • Source: WHO DON599
         </div>
       </div>
     </div>
